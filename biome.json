@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.5/schema.json",
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!!**/dist", "!!playground"]
+    "includes": ["**", "!!**/dist", "!!**/*.test.*", "!!playground"]
   },
   "formatter": {
     "enabled": true,
@@ -56,6 +56,13 @@
     "formatter": {
       "enabled": true,
       "indentStyle": "space",
+      "indentWidth": 2,
+      "lineWidth": 80
+    }
+  },
+  "yaml": {
+    "formatter": {
+      "enabled": true,
       "indentWidth": 2,
       "lineWidth": 80
     }
