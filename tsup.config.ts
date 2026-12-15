@@ -5,6 +5,7 @@ export default defineConfig([
         target: "es2020",
         entry: {
             index: "src/index.ts",
+            assetpack: "src/assetpack/index.ts",
         },
         format: ["cjs", "esm"],
         dts: true,

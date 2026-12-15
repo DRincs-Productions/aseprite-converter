@@ -1,6 +1,6 @@
 {
-  "name": "@drincs/assetpack-plugin-aseprite",
-  "description": "AssetPack plugin that converts Aseprite, LibreSprite and Pixelorama files into PixiJS spritesheets (PNG + JSON) at build time",
+  "name": "aseprite-converter",
+  "description": "Node converter for Aseprite, LibreSprite and Pixelorama files to PixiJS spritesheets (PNG + JSON), with an AssetPack plugin submodule",
   "version": "0.4.0",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -31,6 +31,12 @@
       "import": "./dist/index.mjs",
       "require": "./dist/index.cjs",
       "default": "./dist/index.mjs"
+    },
+    "./assetpack": {
+      "types": "./dist/assetpack.d.ts",
+      "import": "./dist/assetpack.mjs",
+      "require": "./dist/assetpack.cjs",
+      "default": "./dist/assetpack.mjs"
     }
   },
   "dependencies": {
@@ -62,6 +68,12 @@
     "pixijs",
     "spritesheet",
     "animation",
-    "pixel-art"
-  ]
+    "pixel-art",
+    "converter"
+  ],
+  "peerDependenciesMeta": {
+    "@assetpack/core": {
+      "optional": true
+    }
+  }
 }

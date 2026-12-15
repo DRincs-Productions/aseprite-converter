@@ -23,6 +23,9 @@
       "peerDependencies": {
         "@assetpack/core": ">=1.7.0",
       },
+      "optionalPeers": [
+        "@assetpack/core",
+      ],
     },
   },
   "packages": {

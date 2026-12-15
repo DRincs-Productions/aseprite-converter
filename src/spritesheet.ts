@@ -1,4 +1,3 @@
-import { BuildReporter } from "@assetpack/core";
 import sharp from "sharp";
 import { version } from "../package.json";
 import type { SpriteDocument } from "./document";
@@ -27,7 +26,8 @@ export async function createSpritesheet(
         maxTextureSize: number;
     },
 ) {
-    const layout = getFrameLayout(document, maxTextureSize, filename);
+    const warnings: string[] = [];
+    const layout = getFrameLayout(document, maxTextureSize, filename, warnings);
     const textureWidth = document.width * layout.columns;
     const textureHeight = document.height * layout.rows;
     const texture = Buffer.alloc(textureWidth * textureHeight * 4);
@@ -64,8 +64,8 @@ export async function createSpritesheet(
     const animations: Record<string, string[]> = {};
     for (const animation of document.animations) {
         if (animations[animation.name]) {
-            BuildReporter.warn(
-                `[aseprite] Duplicate tag "${animation.name}" in ${filename}; only the first one becomes an animation.`,
+            warnings.push(
+                `Duplicate tag "${animation.name}" in ${filename}; only the first one becomes an animation.`,
             );
             continue;
         }
@@ -80,7 +80,7 @@ export async function createSpritesheet(
         frames,
         animations,
         meta: {
-            app: "@drincs/assetpack-plugin-aseprite",
+            app: "aseprite-converter",
             version,
             image: imageName,
             format: "RGBA8888",
@@ -92,13 +92,14 @@ export async function createSpritesheet(
             ...document.meta,
         },
     };
-    return { png, json };
+    return { png, json, warnings };
 }
 
 function getFrameLayout(
     document: SpriteDocument,
     maxTextureSize: number,
     filename: string,
+    warnings: string[],
 ): FrameLayout {
     const frameCount = document.frames.length;
     const columns = Math.min(frameCount, Math.max(1, Math.floor(maxTextureSize / document.width)));
@@ -111,8 +112,8 @@ function getFrameLayout(
         );
     }
     if (Math.max(width, height) > maxTextureSize) {
-        BuildReporter.warn(
-            `[aseprite] Texture for ${filename} is ${width}x${height}, larger than maxTextureSize ${maxTextureSize}; some GPUs cannot load it.`,
+        warnings.push(
+            `Texture for ${filename} is ${width}x${height}, larger than maxTextureSize ${maxTextureSize}; some GPUs cannot load it.`,
         );
     }
     return { columns, rows };

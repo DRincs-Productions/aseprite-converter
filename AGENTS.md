@@ -1,8 +1,9 @@
-# Developing the Aseprite AssetPack plugin
+# Developing Aseprite Converter
 
 This repository converts Aseprite and LibreSprite source files into PixiJS spritesheets through
 PixiJS AssetPack. It has no Pixi'VN runtime component. Keep changes focused on build-time asset
-conversion and export public APIs from `src/index.ts`.
+conversion and export public APIs from `src/index.ts` (Node API, no AssetPack dependency) and
+`src/assetpack/index.ts` (the AssetPack pipe, published as `aseprite-converter/assetpack`).
 
 ## Tests
 

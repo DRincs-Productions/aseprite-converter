@@ -4,7 +4,7 @@ import { Asset, PipeSystem } from "@assetpack/core";
 import { unzipSync } from "fflate";
 import sharp from "sharp";
 import { describe, expect, test } from "vitest";
-import { type AsepritePluginOptions, aseprite } from "../src";
+import { type AsepritePluginOptions, aseprite } from "../src/assetpack";
 import {
     buildPixelorama,
     editPixelorama,

@@ -1,31 +1,83 @@
-# Aseprite → PixiJS spritesheet plugin for AssetPack
+# Aseprite Converter
 
-`@drincs/assetpack-plugin-aseprite` is an AssetPack pipe that converts Aseprite and LibreSprite `.ase`/`.aseprite` files and Pixelorama `.pxo` projects into PixiJS spritesheets during the asset build. It uses Node.js packages only; no editor or CLI is required on the build machine.
+A Node.js converter for pixel-art animation files. It turns Aseprite, LibreSprite and Pixelorama files into PixiJS spritesheets (a PNG texture and a JSON) that `Assets.load`, `Spritesheet` and `AnimatedSprite` read. It also ships an [AssetPack](https://pixijs.io/assetpack/) plugin as the `assetpack` submodule, so conversion can run as part of your asset pipeline. It uses Node.js packages only; no editor or CLI is required.
 
-## Install
+> It replaces `@drincs/assetpack-plugin-aseprite`, which will be deprecated: change the import to `aseprite-converter/assetpack`.
 
-```sh
-npm install --save-dev @drincs/assetpack-plugin-aseprite @assetpack/core
+## Installation
+
+```bash
+npm install -D aseprite-converter
+# or
+bun add -d aseprite-converter
 ```
 
-Install the plugin and AssetPack as development dependencies. They run during the asset build, and the generated PNG and JSON files are deployed with the game.
+`@assetpack/core` is an optional peer dependency: install it only if you use the `assetpack` submodule.
 
-## Configure AssetPack
+## Supported conversions
+
+| Input                                                | Output                                        |
+| ---------------------------------------------------- | --------------------------------------------- |
+| `hero.ase` / `hero.aseprite` (Aseprite, LibreSprite) | `hero.png` + `hero.json` (PixiJS spritesheet) |
+| `hero.pxo` (Pixelorama 1.0 and later)                | `hero.png` + `hero.json` (PixiJS spritesheet) |
+
+## API
+
+Everything runs in Node.
 
 ```ts
-import { aseprite } from "@drincs/assetpack-plugin-aseprite";
+import { convertFile, toSpritesheet } from "aseprite-converter";
+```
+
+| Function                                                                        | What it does                                                                                                                                              |
+| ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `toSpritesheet(bytes, filename, { layerPrefix?, maxTextureSize?, name? })`      | Converts the bytes of a file; `filename` picks the format (`.pxo` is Pixelorama) and is used in messages. Returns `{ png, json, warnings, name }`.        |
+| `convertFile(path, { outDir?, indent?, layerPrefix?, maxTextureSize?, name? })` | Writes `<name>.png` and `<name>.json` into `outDir` (default: the input's folder; `indent` defaults to `2`) and returns the written paths and `warnings`. |
+
+Anything that cannot be converted exactly is listed in `warnings`. Types: `ConvertOptions`, `ConvertFileOptions`, `ConvertFileResult`, `Conversion`.
+
+```ts
+await convertFile("raw/hero.ase", { outDir: "public" }); // hero.png + hero.json
+const { png, json, warnings } = await toSpritesheet(bytes, "hero.aseprite"); // data already in memory
+```
+
+## AssetPack plugin
+
+`aseprite(options)` from `aseprite-converter/assetpack` is an AssetPack pipe. It converts every `.ase`, `.aseprite` and `.pxo` file it finds into `<name>.png` and `<name>.json`, and leaves all other files untouched. Put the pipe before `pixiPipes()`.
+
+```ts
+// assetpack.config.js
 import { pixiPipes } from "@assetpack/core/pixi";
+import { aseprite } from "aseprite-converter/assetpack";
 
 export default {
     entry: "public/assets",
     output: "public/assets-build",
     cache: true,
     cacheLocation: ".assetpack",
-    pipes: [aseprite(), ...pixiPipes({ manifest: { createShortcuts: true, trimExtensions: true } })],
+    pipes: [
+        aseprite(),
+        ...pixiPipes({ manifest: { createShortcuts: true, trimExtensions: true } }),
+    ],
 };
 ```
 
-`aseprite()` must come before `pixiPipes()`.
+| Option           | Default | Meaning                                                                                                                                                                                                                           |
+| ---------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `layerPrefix`    | none    | Include only raster layers whose names start with this value. Parent group visibility and opacity still apply.                                                                                                                    |
+| `maxTextureSize` | `4096`  | Maximum texture width. Frames are placed left to right and wrap to a new row when the next frame would go past this width. The build warns when the texture is still larger, for example when one frame is wider than this value. |
+
+Types: `AsepritePluginOptions`.
+
+### Using it with skeleton-converter
+
+The best way to use both is `skeleton({ sources: ["dragonbones", "spriter"] })` next to `aseprite()`. Both pipes accept `.ase` and `.aseprite` and write a `<name>.json`, so with the default `sources` of `skeleton()` the pipe that comes first takes the file and the outputs collide. Restricting `sources` gives each pipe its own files.
+
+```ts
+pipes: [skeleton({ sources: ["dragonbones", "spriter"] }), aseprite(), ...pixiPipes()],
+```
+
+### Manifest, cache and output
 
 Manifest aliases come from the source file name. AssetPack's `trimExtensions` removes `.ase` and `.pxo` (`walk.ase` → `walk`) but not `.aseprite`, because it skips extensions longer than six characters: a `walk.aseprite` file is only reachable as `walk.aseprite`. Save files with the `.ase` extension (same format) to get aliases without the extension.
 
@@ -36,13 +88,6 @@ Each source file produces a PNG texture and a PixiJS spritesheet JSON with frame
 Frames are named after the source file and the frame index (`walk_0`, `walk_1`, ...). PixiJS caches every spritesheet texture globally by frame name, so this keeps the frames of different files from overwriting each other. AssetPack tags in the file name are removed (`walk{m}.aseprite` still gives `walk_0`).
 
 A file without tags gets one animation with every frame, named after the source file (for example `walk.aseprite` exposes `animations.walk`), so it can be played without listing frame names. When a file has two tags with the same name, only the first becomes an animation and the build prints a warning.
-
-## Options
-
-| Option | Default | Description |
-| --- | --- | --- |
-| `layerPrefix` | none | Include only raster layers whose names start with this value. Parent group visibility and opacity still apply. |
-| `maxTextureSize` | `4096` | Maximum texture width. Frames are placed left to right and wrap to a new row when the next frame would go past this width. The build warns when the texture is still larger, for example when one frame is wider than this value. |
 
 Options can also be set for single files through AssetPack's `assetSettings`:
 

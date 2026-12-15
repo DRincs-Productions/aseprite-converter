@@ -5,7 +5,7 @@ import { AssetPack, type AssetPackConfig } from "@assetpack/core";
 import { pixiPipes } from "@assetpack/core/pixi";
 import sharp from "sharp";
 import { afterEach, expect, test } from "vitest";
-import { aseprite } from "../src";
+import { aseprite } from "../src/assetpack";
 import { buildAseprite } from "./fixtures/aseprite-file";
 import { buildPixelorama } from "./fixtures/pixelorama-file";
 

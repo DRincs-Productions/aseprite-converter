@@ -3,7 +3,7 @@ import { Asset, BuildReporter, PipeSystem } from "@assetpack/core";
 import sharp from "sharp";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import packageJson from "../package.json";
-import { type AsepritePluginOptions, aseprite } from "../src";
+import { type AsepritePluginOptions, aseprite } from "../src/assetpack";
 import { buildAseprite, type FixtureOptions, makeAsepriteFixture } from "./fixtures/aseprite-file";
 
 const RED: [number, number, number, number] = [255, 0, 0, 255];
@@ -96,7 +96,7 @@ describe("spritesheet output", () => {
     test("writes the PixiJS spritesheet meta fields", async () => {
         const { data } = await convert(colorFrames([RED, GREEN]));
         expect(data.meta).toMatchObject({
-            app: "@drincs/assetpack-plugin-aseprite",
+            app: "aseprite-converter",
             version: packageJson.version,
             image: "fixture.png",
             format: "RGBA8888",

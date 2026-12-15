@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, vi } from "vitest";
 import packageJson from "../package.json";
-import { aseprite } from "../src";
+import { aseprite } from "../src/assetpack";
 import { makeAsepriteFixture } from "./fixtures/aseprite-file";
 
 test("reuses unchanged source conversions across builds and rebuilds changed sources", async () => {
