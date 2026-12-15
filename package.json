@@ -1,7 +1,7 @@
 {
   "name": "aseprite-converter",
   "description": "Node converter for Aseprite, LibreSprite and Pixelorama files to PixiJS spritesheets (PNG + JSON), with an AssetPack plugin submodule",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.cjs",
